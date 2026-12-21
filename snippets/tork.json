@@ -1,0 +1,212 @@
+{
+    "func": {
+        "prefix": "func",
+        "body": ["func ${1:name}(${2:_ x: Double}) -> ${3:Double} {", "\t$0", "}"],
+        "description": "function"
+    },
+    "class": {
+        "prefix": "class",
+        "body": ["class ${1:Name} {", "\tinit(${2}) {", "\t\t$0", "\t}", "}"],
+        "description": "class"
+    },
+    "enum": {
+        "prefix": "enum",
+        "body": ["enum ${1:Name} {", "\tcase ${2:a}, ${3:b}", "}"],
+        "description": "enum"
+    },
+    "protocol": {
+        "prefix": "protocol",
+        "body": ["protocol ${1:Name} {", "\tfunc ${2:name}(${3}) -> ${4:Double}", "}"],
+        "description": "protocol"
+    },
+    "extension": {
+        "prefix": "extension",
+        "body": ["extension ${1:Type} {", "\t$0", "}"],
+        "description": "extension"
+    },
+    "subscript": {
+        "prefix": "subscript",
+        "body": ["subscript(${1:key}: ${2:String}) -> ${3:Any} {", "\tget { $4 }", "\tset { $0 }", "}"],
+        "description": "subscript with a getter and a setter"
+    },
+    "init": {
+        "prefix": "init",
+        "body": ["init(${1:_ x: Double}) {", "\t$0", "}"],
+        "description": "initializer"
+    },
+    "deinit": {
+        "prefix": "deinit",
+        "body": ["deinit {", "\t$0", "}"],
+        "description": "deinitializer"
+    },
+    "typealias": {
+        "prefix": "typealias",
+        "body": ["typealias ${1:Name} = ${0:Double}"],
+        "description": "type alias"
+    },
+    "group": {
+        "prefix": "group",
+        "body": ["typealias ${1:Frame} = (${2:width}: ${3:Double}? = nil, ${4:height}: ${5:Double}? = nil)"],
+        "description": "a group of labeled parameters, pasted into a function type with ...Frame"
+    },
+    "typefunc": {
+        "prefix": "typefunc",
+        "body": ["type func ${1:Name}(_ ${2:t}: Type) -> Type {", "\t$0", "}"],
+        "description": "type function"
+    },
+    "discardable": {
+        "prefix": "discardable",
+        "body": ["@discardableResult", "func ${1:name}(${2:_ x: Double}) -> ${3:Double} {", "\t$0", "}"],
+        "description": "function whose result may be ignored"
+    },
+    "pure": {
+        "prefix": "pure",
+        "body": ["@pure", "@bounded", "func ${1:name}(${2:_ x: Double}) -> ${3:Double} {", "\t$0", "}"],
+        "description": "pure and bounded function"
+    },
+    "nothrow": {
+        "prefix": "nothrow",
+        "body": ["@nothrow", "func ${1:name}(${2:_ x: Double}) -> ${3:Double} {", "\t$0", "}"],
+        "description": "function that does not throw"
+    },
+    "effect": {
+        "prefix": "effect",
+        "body": ["effect ${1:Name}"],
+        "description": "declare a host capability effect"
+    },
+    "ateffect": {
+        "prefix": "@effect",
+        "body": ["@effect(${1:Effect})"],
+        "description": "declare a function's host effects"
+    },
+    "forbid": {
+        "prefix": "@forbid",
+        "body": ["@forbid(${1:Effect})"],
+        "description": "forbid host effects in a function"
+    },
+    "requires": {
+        "prefix": "@requires",
+        "body": ["@requires(${1:x >= 0})"],
+        "description": "function precondition contract"
+    },
+    "ensures": {
+        "prefix": "@ensures",
+        "body": ["@ensures(${1:result >= 0})"],
+        "description": "function postcondition contract"
+    },
+    "task": {
+        "prefix": "task",
+        "body": ["let ${1:t} = Task {", "\t$0", "}"],
+        "description": "spawn a concurrent Task"
+    },
+    "taskgroup": {
+        "prefix": "taskgroup",
+        "body": ["await withTaskGroup { group in", "\tgroup.addTask { $0 }", "}"],
+        "description": "structured Concurrency.withTaskGroup"
+    },
+    "asyncfunc": {
+        "prefix": "asyncfunc",
+        "body": ["async func ${1:name}(${2}) throws -> ${3:Double} {", "\t$0", "}"],
+        "description": "async function"
+    },
+    "if let": {
+        "prefix": "iflet",
+        "body": ["if let ${1:x} = ${2:value} {", "\t$0", "}"],
+        "description": "if let"
+    },
+    "guard let": {
+        "prefix": "guard",
+        "body": ["guard let ${1:x} = ${2:value} else {", "\treturn$0", "}"],
+        "description": "guard let"
+    },
+    "for in": {
+        "prefix": "for",
+        "body": ["for ${1:x} in ${2:xs} {", "\t$0", "}"],
+        "description": "for-in loop"
+    },
+    "for range": {
+        "prefix": "fori",
+        "body": ["for ${1:i} in ${2:1}...${3:n} {", "\t$0", "}"],
+        "description": "for over a closed range"
+    },
+    "for enumerated": {
+        "prefix": "fore",
+        "body": ["for (${1:i}, ${2:x}) in ${3:xs}.enumerated() {", "\t$0", "}"],
+        "description": "for over an array with its indices"
+    },
+    "while": {
+        "prefix": "while",
+        "body": ["while ${1:condition} {", "\t$0", "}"],
+        "description": "while loop"
+    },
+    "repeat while": {
+        "prefix": "repeat",
+        "body": ["repeat {", "\t$0", "} while ${1:condition}"],
+        "description": "repeat-while loop"
+    },
+    "switch": {
+        "prefix": "switch",
+        "body": ["switch ${1:value} {", "case ${2:pattern}:", "\t$3", "default:", "\t$0", "}"],
+        "description": "switch"
+    },
+    "do catch": {
+        "prefix": "do",
+        "body": ["do {", "\t$1", "} catch {", "\t$0", "}"],
+        "description": "do-catch; the error is bound to error"
+    },
+    "closure": {
+        "prefix": "closure",
+        "body": ["{ (${1:x}) in", "\t$0", "}"],
+        "description": "closure"
+    },
+    "import": {
+        "prefix": "import",
+        "body": ["import \"${1:path}\" as ${2:Name}"],
+        "description": "import a file"
+    },
+    "selective import": {
+        "prefix": "importmember",
+        "body": ["import ${1:Module}.${2:Member}"],
+        "description": "import a module member"
+    },
+    "test": {
+        "prefix": "test",
+        "body": ["test(\"${1:name}\") {", "\t$0", "}"],
+        "description": "Testing: a test"
+    },
+    "suite": {
+        "prefix": "suite",
+        "body": ["suite(\"${1:name}\") {", "\ttest(\"${2:name}\") {", "\t\t$0", "\t}", "}"],
+        "description": "Testing: a suite of tests"
+    },
+    "expectEqual": {
+        "prefix": "expectEqual",
+        "body": ["expectEqual(${1:actual}, ${2:expected})"],
+        "description": "Testing: expect two values to be equal"
+    },
+    "expectThrows": {
+        "prefix": "expectThrows",
+        "body": ["expectThrows(${1:\"message\"}) {", "\t$0", "}"],
+        "description": "Testing: expect the block to throw"
+    },
+    "expectThrowsAsync": {
+        "prefix": "expectThrowsAsync",
+        "body": ["await expectThrowsAsync(${1:\"message\"}) {", "\t$0", "}"],
+        "description": "Testing: expect an async block to throw"
+    },
+    "expectApproximatelyEqual": {
+        "prefix": "expectApproximatelyEqual",
+        "body": ["expectApproximatelyEqual(${1:actual}, ${2:expected}, accuracy: ${3:1e-6})"],
+        "description": "Testing: expect two numbers to be equal within accuracy"
+    },
+    "expectNoThrow": {
+        "prefix": "expectNoThrow",
+        "body": ["expectNoThrow {", "\t$0", "}"],
+        "description": "Testing: expect the block not to throw"
+    },
+    "benchmark": {
+        "prefix": "benchmark",
+        "body": ["benchmark(\"${1:name}\") {", "\t$0", "}"],
+        "description": "Testing: a benchmark"
+    }
+}

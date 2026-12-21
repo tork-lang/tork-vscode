@@ -1,0 +1,380 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": ".torkrc",
+    "description": "Tork configuration for a folder and everything below it, merged with the .torkrc files of parent folders (docs/language/modules.md).",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "aliases": {
+            "description": "@alias names for import and require, as paths relative to this file's folder.",
+            "type": "object",
+            "additionalProperties": {
+                "type": "string"
+            }
+        },
+        "globals": {
+            "description": "Extra global names the type checker and linter treat as defined.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "uniqueItems": true
+        },
+        "lint": {
+            "description": "Lint rules by name or Wnnnn code: \"off\", \"warning\" or \"error\"; \"*\" sets every rule; the nearest .torkrc wins (docs/toolchain/lint.md).",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "*": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "Every rule."
+                },
+                "UnusedResult": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1001: a call statement that discards a known result; @discardableResult allows it (tork check and the language server)",
+                    "default": "warning"
+                },
+                "UnknownGlobal": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1002: a read of a global that is not known and not written anywhere in the file",
+                    "default": "warning"
+                },
+                "GlobalUsedAsLocal": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1003: a global that only one function uses, and that it writes before reading",
+                    "default": "warning"
+                },
+                "ShadowedLocal": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1004: a local that is read and hides a local, parameter or declaration of the same function; not if let x = x and guard let x = x",
+                    "default": "warning"
+                },
+                "MultilineStatement": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1005: a statement that continues on a line indented no deeper than its first line",
+                    "default": "warning"
+                },
+                "UnusedLocal": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1006: a let or var never read (writes do not count); parameters, loop variables and other bindings are not reported",
+                    "default": "warning"
+                },
+                "UnusedFunction": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1007: a function declared as a local and never used",
+                    "default": "warning"
+                },
+                "UnusedImport": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1008: an import never used",
+                    "default": "warning"
+                },
+                "BuiltinGlobalWrite": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1009: an assignment to a standard library global",
+                    "default": "warning"
+                },
+                "PlaceholderRead": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1010: a read of _",
+                    "default": "warning"
+                },
+                "UnreachableCode": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1011: the first statement after return, throw, error(...), break or continue, or after an if, switch or do whose branches all end that way...",
+                    "default": "warning"
+                },
+                "UnknownType": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1012: type(of: x) compared with a string that no value's type has (typeName(of:) may return a host's names)",
+                    "default": "warning"
+                },
+                "ForRange": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1013: a constant range or stride that never runs, a range from #xs down to a constant (it never runs; count down with stride), and a range from 0 to #xs (arrays start at 1)",
+                    "default": "warning"
+                },
+                "UnbalancedAssignment": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1014: more names than values, when the last value is not a call or ..., or more values than names",
+                    "default": "warning"
+                },
+                "ImplicitReturn": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1015: a function that returns values somewhere and can also reach its end (a while true with no break does not reach it)",
+                    "default": "warning"
+                },
+                "FormatString": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1016: a malformed literal format of String(format:), Buffer(packing:), Buffer.packedSize, b.unpacked(format:), OS.date, or pattern of rangeOfFirstMatch, firstMatch...",
+                    "default": "warning"
+                },
+                "TableLiteral": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1017: a key given twice in one table literal",
+                    "default": "warning"
+                },
+                "UninitializedLocal": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1018: a var declared without a value, read, and never assigned; through tork check also an unannotated var without a value read on a path where it was not assigned",
+                    "default": "warning"
+                },
+                "DuplicateFunction": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1019: func t.f declared twice in one block",
+                    "default": "warning"
+                },
+                "TableOperations": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1020: position 0 in the insert and remove methods; t.insert(v, at: #t) (before the last item) and t.insert(v, at: #t + 1) (use append); t.remove(at: #t) (use removeLast)...",
+                    "default": "warning"
+                },
+                "DuplicateCondition": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1021: an if/else if chain testing the same expression twice, and a && a, a || a",
+                    "default": "warning"
+                },
+                "MisleadingAndOr": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1022: a && b || c where b is false or nil (use a ? b : c)",
+                    "default": "warning"
+                },
+                "IntegerParsing": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1023: a hexadecimal or binary literal beyond 64 bits, which is clamped to 2^64 (an overflowing 42i is a compile error)",
+                    "default": "warning"
+                },
+                "ComparisonPrecedence": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1024: !a == b and !a != b (! applies to a only); chained comparisons are a syntax error in Tork",
+                    "default": "warning"
+                },
+                "DuplicateSwitchCase": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1025: a whole finite-domain case already covered by an earlier case (tork check and the language server)",
+                    "default": "warning"
+                },
+                "UndocumentedPublic": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1026: a public declaration, as tork doc lists it, with no /// summary; a parameter its comment does not describe; a described parameter it does not have...",
+                    "default": "off"
+                },
+                "NamingConvention": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1027: a declared name that breaks Tork's naming; never a use, so names from dynamic modules are not reported",
+                    "default": "warning"
+                },
+                "RedundantConversion": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1028: String(x), Double(x) or Int(x) when x already has that type (tork check and the language server)",
+                    "default": "warning"
+                },
+                "EmptyCatch": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1029: a catch whose body is empty and holds no comment saying why (try? is the way to ignore an error on purpose)",
+                    "default": "warning"
+                },
+                "UnusedParameter": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1030: a parameter never read, unless its name starts with _, it is self, the function is an operator or an override...",
+                    "default": "off"
+                },
+                "PreferForIn": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1031: for i in 1...#xs (or 1..<#xs + 1) whose body only reads xs[i], with xs a name the body does not assign and no break or return in the body: write for x in xs",
+                    "default": "warning"
+                }
+            },
+            "patternProperties": {
+                "^W[0-9]{4}$": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "A lint rule by its code (docs/toolchain/diagnostics.md)."
+                }
+            }
+        },
+        "format": {
+            "description": "tork fmt settings (docs/toolchain/fmt.md).",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "indent": {
+                    "description": "Spaces per level.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16,
+                    "default": 4
+                },
+                "tabs": {
+                    "description": "A tab per level instead of spaces.",
+                    "type": "boolean",
+                    "default": false
+                }
+            }
+        }
+    }
+}

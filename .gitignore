@@ -1,0 +1,9 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Packaged VSIX & build/test output
+/build/
+*.vsix
+node_modules/

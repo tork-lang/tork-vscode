@@ -1,0 +1,12 @@
+.git/**
+.github/**
+.gitignore
+.vscodeignore
+.DS_Store
+AGENTS.md
+build/**
+install.sh
+node_modules/**
+scripts/**
+test/**
+*.vsix

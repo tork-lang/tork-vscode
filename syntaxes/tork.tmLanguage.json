@@ -1,0 +1,1304 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Tork",
+  "scopeName": "source.tork",
+  "fileTypes": [
+    "tork"
+  ],
+  "firstLineMatch": "^#!.*\\btork\\b",
+  "patterns": [
+    {
+      "include": "#shebang"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#attributes"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#builtin-types"
+    },
+    {
+      "include": "#library"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#calls"
+    }
+  ],
+  "repository": {
+    "shebang": {
+      "name": "comment.line.shebang.tork",
+      "match": "\\A#!.*$"
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.tork",
+          "begin": "///",
+          "end": "$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.tork"
+            }
+          },
+          "patterns": [
+            {
+              "match": "(?<=^///\\s*)(-\\s+Parameter)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.documentation.tork"
+                },
+                "2": {
+                  "name": "variable.parameter.tork"
+                },
+                "3": {
+                  "name": "punctuation.separator.tork"
+                }
+              }
+            },
+            {
+              "match": "(?<=^///\\s*)-\\s+(?:Parameters|Returns|Throws|Note|Complexity):",
+              "name": "keyword.other.documentation.tork"
+            },
+            {
+              "match": "`[^`]+`",
+              "name": "markup.inline.raw.string.tork"
+            }
+          ]
+        },
+        {
+          "name": "comment.line.double-slash.tork",
+          "begin": "//",
+          "end": "$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.tork"
+            }
+          }
+        },
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.tork",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "captures": {
+        "0": {
+          "name": "punctuation.definition.comment.tork"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.raw.tork",
+          "begin": "(#+)(\\\"\\\"\\\")",
+          "end": "^\\s*(\\\"\\\"\\\")(\\1)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "name": "invalid.illegal.text-after-delimiter.tork",
+              "match": "\\G.*\\S.*$"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.other.raw.tork",
+          "begin": "(#+)\\\"",
+          "end": "(\\\"\\1)|$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.tork"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.triple.tork",
+          "begin": "\\\"\\\"\\\"",
+          "end": "^\\s*\\\"\\\"\\\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "name": "invalid.illegal.text-after-delimiter.tork",
+              "match": "\\G.*\\S.*$"
+            },
+            {
+              "name": "constant.character.escape.newline.tork",
+              "match": "\\\\$"
+            },
+            {
+              "include": "#string-escapes"
+            },
+            {
+              "name": "meta.interpolation.tork",
+              "contentName": "source.tork.embedded.tork",
+              "begin": "\\\\\\(",
+              "end": "\\)",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.begin.tork"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.end.tork"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#expression-in-parens"
+                },
+                {
+                  "include": "$self"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.tork",
+          "begin": "\\\"",
+          "end": "(\\\")|$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            },
+            {
+              "name": "meta.interpolation.tork",
+              "contentName": "source.tork.embedded.tork",
+              "begin": "\\\\\\(",
+              "end": "\\)",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.begin.tork"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.end.tork"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#expression-in-parens"
+                },
+                {
+                  "include": "$self"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "string-escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.tork",
+          "match": "\\\\(?:[0\\\\tnr\\\"'abfvz]|x[0-9A-Fa-f]{2}|(?:25[0-5]|2[0-4][0-9]|[01]?[0-9]{1,2})(?![0-9])|u\\{[0-9A-Fa-f]{1,8}\\})"
+        },
+        {
+          "name": "invalid.illegal.escape.tork",
+          "match": "\\\\(?!\\()."
+        }
+      ]
+    },
+    "expression-in-parens": {
+      "begin": "\\(",
+      "end": "\\)",
+      "patterns": [
+        {
+          "include": "#expression-in-parens"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.integer.tork",
+          "match": "(?<!\\w)(?:0[xX][0-9A-Fa-f_]+|0[bB][01_]+|[0-9][0-9_]*)i\\b"
+        },
+        {
+          "name": "constant.numeric.hex.tork",
+          "match": "(?<!\\w)0[xX](?:[0-9A-Fa-f_]+(?:\\.[0-9A-Fa-f][0-9A-Fa-f_]*)?(?:[pP][+-]?[0-9][0-9_]*)?|[0-9A-Fa-f_]*\\.[0-9A-Fa-f][0-9A-Fa-f_]*(?:[pP][+-]?[0-9][0-9_]*)?)(?![\\w])"
+        },
+        {
+          "name": "constant.numeric.binary.tork",
+          "match": "(?<!\\w)0[bB][01_]+(?![\\w])"
+        },
+        {
+          "name": "constant.numeric.decimal.tork",
+          "match": "(?:(?<!\\w)[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?|(?<![\\w.)\\]])\\.[0-9][0-9_]*)(?:[eE][+-]?[0-9][0-9_]*)?(?![\\w])"
+        },
+        {
+          "name": "invalid.illegal.numeric.tork",
+          "match": "(?<!\\w)[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?)?[A-Za-z_][A-Za-z0-9_]*"
+        }
+      ]
+    },
+    "type": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "name": "meta.type.shape.tork",
+          "begin": "\\{(?=\\s*(?:@[A-Za-z_][A-Za-z0-9_]*(?:\\([^)]*\\))?\\s*)*(?:(?:let|var|set)\\s+)?[A-Za-z_][A-Za-z0-9_]*\\s*\\??\\s*:)",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.type.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.type.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "match": "\\b(let|var|set)\\b",
+              "name": "storage.modifier.tork"
+            },
+            {
+              "match": "([A-Za-z_][A-Za-z0-9_]*)\\s*(\\?)?\\s*(?=:)",
+              "captures": {
+                "1": {
+                  "name": "variable.other.property.tork"
+                },
+                "2": {
+                  "name": "keyword.operator.optional.tork"
+                }
+              }
+            },
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "name": "meta.type.bracket.tork",
+          "begin": "\\[",
+          "end": "\\]",
+          "patterns": [
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "name": "meta.type.parens.tork",
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "match": "([A-Za-z_][A-Za-z0-9_]*)\\s*(?=:)",
+              "captures": {
+                "1": {
+                  "name": "variable.parameter.tork"
+                }
+              }
+            },
+            {
+              "comment": "A labeled parameter's default in a function type or a group: (style: Style? = nil).",
+              "match": "=",
+              "name": "keyword.operator.assignment.tork"
+            },
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "name": "meta.type.arguments.tork",
+          "begin": "(?<=\\w)\\s*<",
+          "end": ">",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.generic.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.generic.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "name": "meta.type.generic-function.tork",
+          "begin": "<(?=\\s*(?:each\\s+)?[A-Za-z_][A-Za-z0-9_]*\\s*[,:>])",
+          "end": ">",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.generic.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.generic.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#generic-parameter-body"
+            }
+          ]
+        },
+        {
+          "begin": "\\b(typeof)\\s*(\\()",
+          "end": "\\)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.typeof.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression-in-parens"
+            },
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "match": "\\beach\\b",
+          "name": "keyword.other.each.tork"
+        },
+        {
+          "match": "->",
+          "name": "keyword.operator.arrow.tork"
+        },
+        {
+          "match": "\\.\\.\\.",
+          "name": "keyword.operator.variadic.tork"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.optional.tork"
+        },
+        {
+          "match": "\\|",
+          "name": "keyword.operator.type.union.tork"
+        },
+        {
+          "match": "&",
+          "name": "keyword.operator.type.intersection.tork"
+        },
+        {
+          "match": "\\b(?:true|false|nil)\\b",
+          "name": "constant.language.tork"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#builtin-types"
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.tork"
+        },
+        {
+          "match": "\\.",
+          "name": "punctuation.accessor.tork"
+        }
+      ]
+    },
+    "builtin-types": {
+      "name": "support.type.tork",
+      "match": "\\b(?:Any|Unknown|Never|Void|Nil|Bool|Double|Int|String|Vector|Buffer|Thread|Userdata|Table|Function|Type)\\b"
+    },
+    "generic-parameter-body": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\beach\\b",
+          "name": "keyword.other.each.tork"
+        },
+        {
+          "begin": ":",
+          "end": "(?=[,>])",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.separator.constraint.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.parameter.tork"
+        }
+      ]
+    },
+    "generic-parameters": {
+      "name": "meta.generic-parameters.tork",
+      "begin": "\\G\\s*<",
+      "end": ">",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.generic.begin.tork"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.generic.end.tork"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#generic-parameter-body"
+        }
+      ]
+    },
+    "return-type": {
+      "begin": "->",
+      "end": "(?=[{;=]|$|//|\\bwhere\\b|\\bin\\b)",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.operator.arrow.tork"
+        }
+      },
+      "applyEndPatternLast": 1,
+      "patterns": [
+        {
+          "include": "#type"
+        }
+      ]
+    },
+    "parameters": {
+      "name": "meta.parameters.tork",
+      "begin": "\\(",
+      "end": "\\)",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.parameters.begin.tork"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.parameters.end.tork"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\bself\\b",
+          "name": "variable.language.self.tork"
+        },
+        {
+          "match": "\\.\\.\\.",
+          "name": "variable.language.varargs.tork"
+        },
+        {
+          "begin": "(?:\\b(_|[A-Za-z_][A-Za-z0-9_]*)\\s+)?\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+          "end": "(?=[=,)])",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.name.label.tork"
+            },
+            "2": {
+              "name": "variable.parameter.tork"
+            },
+            "3": {
+              "name": "punctuation.separator.type.tork"
+            }
+          },
+          "applyEndPatternLast": 1,
+          "patterns": [
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "match": "\\b(_|[A-Za-z_][A-Za-z0-9_]*)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*[,)=])",
+          "captures": {
+            "1": {
+              "name": "entity.name.label.tork"
+            },
+            "2": {
+              "name": "variable.parameter.tork"
+            }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*[,)=])",
+          "name": "variable.parameter.tork"
+        },
+        {
+          "begin": "=",
+          "end": "(?=[,)])",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.assignment.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expression-in-parens"
+            },
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "begin": "^\\s*(import)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\.)\\s*(\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.import.tork"
+            },
+            "2": {
+              "name": "entity.name.namespace.tork"
+            },
+            "3": {
+              "name": "punctuation.accessor.tork"
+            },
+            "4": {
+              "name": "punctuation.section.import.begin.tork"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.import.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "[A-Za-z_][A-Za-z0-9_]*",
+              "name": "entity.name.namespace.tork"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.tork"
+            }
+          ]
+        },
+        {
+          "match": "^\\s*(import)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.import.tork"
+            },
+            "2": {
+              "name": "entity.name.namespace.tork"
+            },
+            "3": {
+              "name": "punctuation.accessor.tork"
+            },
+            "4": {
+              "name": "entity.name.namespace.tork"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(import)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.import.tork"
+            },
+            "2": {
+              "name": "entity.name.namespace.tork"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(import)\\s+(\\\"[^\\\"]*\\\")\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.import.tork"
+            },
+            "2": {
+              "name": "string.quoted.double.tork",
+              "patterns": [
+                {
+                  "match": "(?<=\\\")@[^/\\\"]+",
+                  "name": "constant.other.alias.tork"
+                }
+              ]
+            },
+            "3": {
+              "name": "keyword.other.import.tork"
+            },
+            "4": {
+              "name": "entity.name.namespace.tork"
+            }
+          }
+        },
+        {
+          "name": "meta.function.tork",
+          "begin": "\\b(type)\\s+(func)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "end": "(?=[{;])|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.tork"
+            },
+            "2": {
+              "name": "storage.type.function.tork"
+            },
+            "3": {
+              "name": "entity.name.function.type-function.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#generic-parameters"
+            },
+            {
+              "include": "#parameters"
+            },
+            {
+              "match": "\\b(?:async|throws)\\b",
+              "name": "storage.modifier.tork"
+            },
+            {
+              "include": "#return-type"
+            }
+          ]
+        },
+        {
+          "name": "meta.function.tork",
+          "begin": "\\b(func)\\s+((?:[A-Za-z_][A-Za-z0-9_]*\\s*\\.\\s*)*)([A-Za-z_][A-Za-z0-9_]*)",
+          "end": "(?=[{;])|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.function.tork"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "entity.name.type.tork"
+                },
+                {
+                  "match": "\\.",
+                  "name": "punctuation.accessor.tork"
+                }
+              ]
+            },
+            "3": {
+              "name": "entity.name.function.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#generic-parameters"
+            },
+            {
+              "include": "#parameters"
+            },
+            {
+              "match": "\\b(?:async|throws)\\b",
+              "name": "storage.modifier.tork"
+            },
+            {
+              "include": "#return-type"
+            }
+          ]
+        },
+        {
+          "name": "meta.function.tork",
+          "begin": "\\b(func)\\s*([-+*/%^<>=!~.?&|#]+)",
+          "end": "(?=[{;])|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.function.tork"
+            },
+            "2": {
+              "name": "entity.name.function.operator.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#generic-parameters"
+            },
+            {
+              "include": "#parameters"
+            },
+            {
+              "match": "\\b(?:async|throws)\\b",
+              "name": "storage.modifier.tork"
+            },
+            {
+              "include": "#return-type"
+            }
+          ]
+        },
+        {
+          "name": "meta.function.tork",
+          "begin": "\\b(init|subscript)\\b(?=\\s*[(<])",
+          "end": "(?=[{;])|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.function.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#generic-parameters"
+            },
+            {
+              "include": "#parameters"
+            },
+            {
+              "match": "\\b(?:async|throws)\\b",
+              "name": "storage.modifier.tork"
+            },
+            {
+              "include": "#return-type"
+            }
+          ]
+        },
+        {
+          "comment": "Contextual host effect declaration: effect Name (docs/language/attributes-effects-contracts.md).",
+          "match": "^\\s*(?:(public)\\s+)?(effect)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[=:(])",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.tork"
+            },
+            "2": {
+              "name": "storage.type.tork"
+            },
+            "3": {
+              "name": "entity.name.type.effect.tork"
+            }
+          }
+        },
+        {
+          "name": "meta.type-declaration.tork",
+          "begin": "\\b(class|enum|protocol|extension)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "end": "(?=[{;])|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.tork"
+            },
+            "2": {
+              "name": "entity.name.type.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#generic-parameters"
+            },
+            {
+              "match": ":|,",
+              "name": "punctuation.separator.inheritance.tork"
+            },
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "name": "meta.typealias.tork",
+          "begin": "\\b(typealias)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "end": "(?=;)|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.tork"
+            },
+            "2": {
+              "name": "entity.name.type.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#generic-parameters"
+            },
+            {
+              "begin": "=",
+              "end": "(?=;)|$",
+              "beginCaptures": {
+                "0": {
+                  "name": "keyword.operator.assignment.tork"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#type"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\b(case)\\s+(?=[A-Za-z_][A-Za-z0-9_]*\\s*(?:[(,=;}]|$|//))",
+          "end": "(?=[;}])|$",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.case.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b(?=\\s*(?:[(,=;}]|$|//))",
+              "name": "variable.other.enummember.tork"
+            },
+            {
+              "name": "meta.parameters.tork",
+              "begin": "\\(",
+              "end": "\\)",
+              "patterns": [
+                {
+                  "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=:)",
+                  "captures": {
+                    "1": {
+                      "name": "entity.name.label.tork"
+                    }
+                  }
+                },
+                {
+                  "include": "#type"
+                }
+              ]
+            },
+            {
+              "begin": "=",
+              "end": "(?=[,;}])|$",
+              "beginCaptures": {
+                "0": {
+                  "name": "keyword.operator.assignment.tork"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#strings"
+                },
+                {
+                  "include": "#numbers"
+                },
+                {
+                  "include": "#keywords"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\b(let|var)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+          "end": "(?=[=,;)\\]}{]|$|//|\\bwhere\\b|\\bin\\b)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.tork"
+            },
+            "2": {
+              "name": "variable.other.declaration.tork"
+            },
+            "3": {
+              "name": "punctuation.separator.type.tork"
+            }
+          },
+          "applyEndPatternLast": 1,
+          "patterns": [
+            {
+              "include": "#type"
+            }
+          ]
+        },
+        {
+          "match": "\\b(let|var)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.tork"
+            },
+            "2": {
+              "name": "variable.other.declaration.tork"
+            }
+          }
+        },
+        {
+          "match": "\\b(as|is)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.type.tork"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#builtin-types"
+                },
+                {
+                  "match": ".+",
+                  "name": "entity.name.type.tork"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "\\b(get|set)\\b(?=\\s*\\{)",
+          "name": "storage.type.accessor.tork"
+        }
+      ]
+    },
+    "attributes": {
+      "comment": "Built-in safety, effect and contract attributes (docs/language/attributes-effects-contracts.md).",
+      "patterns": [
+        {
+          "name": "meta.attribute.effect.tork",
+          "begin": "(@(?:effect|forbid))\\s*(\\()",
+          "end": "\\)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.attribute.tork"
+            },
+            "2": {
+              "name": "punctuation.definition.arguments.begin.tork"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.arguments.end.tork"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+              "name": "entity.name.type.effect.tork"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.tork"
+            }
+          ]
+        },
+        {
+          "match": "@[A-Za-z_][A-Za-z0-9_]*",
+          "name": "storage.modifier.attribute.tork"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\btry\\?",
+          "name": "keyword.control.try.tork"
+        },
+        {
+          "name": "keyword.control.tork",
+          "match": "\\b(?:break|case|catch|continue|default|do|else|for|guard|if|in|repeat|return|switch|throw|try|where|while|await)\\b"
+        },
+        {
+          "name": "keyword.other.import.tork",
+          "match": "\\bimport\\b"
+        },
+        {
+          "name": "storage.type.tork",
+          "match": "\\b(?:let|var|func|class|enum|protocol|extension|typealias|subscript|init|deinit)\\b"
+        },
+        {
+          "name": "storage.modifier.tork",
+          "match": "\\b(?:public|private|static|override|prefix|throws|async)\\b"
+        },
+        {
+          "name": "constant.language.tork",
+          "match": "\\b(?:true|false|nil)\\b"
+        },
+        {
+          "name": "variable.language.tork",
+          "match": "\\b(?:self|super|newValue)\\b"
+        },
+        {
+          "name": "variable.language.placeholder.tork",
+          "match": "\\b_\\b"
+        },
+        {
+          "name": "variable.language.error.tork",
+          "match": "\\berror\\b(?!\\s*\\()"
+        },
+        {
+          "name": "keyword.operator.type.tork",
+          "match": "\\b(?:as|is)\\b"
+        },
+        {
+          "name": "keyword.other.typeof.tork",
+          "match": "\\btypeof\\b(?!\\s*\\()"
+        }
+      ]
+    },
+    "library": {
+      "patterns": [
+        {
+          "name": "support.class.library.tork",
+          "match": "\\b(?:Coroutine|Bit32|OS|Debug|Vector|Task)\\b(?=\\s*\\.)"
+        },
+        {
+          "name": "support.variable.tork",
+          "match": "\\b(?:_G|_VERSION)\\b"
+        },
+        {
+          "name": "support.function.builtin.tork",
+          "match": "\\b(?:assert|error|getMetatable|next|pairs|pcall|print|rawCount|rawEqual|rawGet|rawSet|select|setMetatable|type|typeName|xpcall|Array|require|loadString|stride)\\b(?=\\s*\\()"
+        },
+        {
+          "name": "support.class.tork",
+          "match": "\\b(?:Task|CancellationError)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "variable.language.shorthand-argument.tork",
+          "match": "\\$[0-9]+"
+        },
+        {
+          "name": "keyword.operator.arrow.tork",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.implication.tork",
+          "match": "=>"
+        },
+        {
+          "name": "variable.language.varargs.tork",
+          "match": "\\.\\.\\.(?=\\s*(?:[)\\],;}]|$|//))"
+        },
+        {
+          "name": "keyword.operator.range.tork",
+          "match": "\\.\\.<|\\.\\.\\."
+        },
+        {
+          "name": "keyword.operator.assignment.compound.tork",
+          "match": "~/=|\\.\\.=|\\?\\?=|[-+*/%^]="
+        },
+        {
+          "name": "keyword.operator.comparison.tork",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.tork",
+          "match": "~/|[-+*/%^]"
+        },
+        {
+          "name": "keyword.operator.concatenation.tork",
+          "match": "\\.\\."
+        },
+        {
+          "name": "keyword.operator.length.tork",
+          "match": "#"
+        },
+        {
+          "name": "keyword.operator.logical.tork",
+          "match": "&&|\\|\\|"
+        },
+        {
+          "name": "keyword.operator.unwrap.tork",
+          "match": "(?<=[\\w)\\]}?])!(?!=)"
+        },
+        {
+          "name": "keyword.operator.logical.tork",
+          "match": "!"
+        },
+        {
+          "name": "keyword.operator.nil-coalescing.tork",
+          "match": "\\?\\?"
+        },
+        {
+          "name": "keyword.operator.ternary.tork",
+          "match": "\\?(?=\\.[0-9])"
+        },
+        {
+          "name": "keyword.operator.ternary.tork",
+          "match": "\\?(?!\\.[A-Za-z_])|(?<=\\s):(?=\\s)"
+        },
+        {
+          "name": "keyword.operator.assignment.tork",
+          "match": "="
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "(?<![\\w)\\]}\\\"!?.])(\\.)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.tork"
+            },
+            "2": {
+              "name": "variable.other.enummember.tork"
+            }
+          }
+        },
+        {
+          "match": "(\\??\\.)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*[({])",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.tork"
+            },
+            "2": {
+              "name": "entity.name.function.call.tork"
+            }
+          }
+        },
+        {
+          "match": "(\\??\\.)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.tork"
+            },
+            "2": {
+              "name": "variable.other.property.tork"
+            }
+          }
+        },
+        {
+          "match": "\\b([A-Z][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.tork"
+            }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "entity.name.function.call.tork"
+            }
+          }
+        },
+        {
+          "match": "\\b([A-Z][A-Za-z0-9_]*)(?=\\s*\\{)",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.tork"
+            }
+          }
+        },
+        {
+          "match": "(?<![.\\w])([A-Za-z_][A-Za-z0-9_]*)(:)(?=\\s)",
+          "captures": {
+            "1": {
+              "name": "entity.name.label.tork"
+            },
+            "2": {
+              "name": "punctuation.separator.label.tork"
+            }
+          }
+        },
+        {
+          "match": "\\b[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.tork"
+        }
+      ]
+    }
+  }
+}

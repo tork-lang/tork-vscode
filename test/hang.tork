@@ -1,0 +1,4 @@
+// A file that declares a test and then never ends (tests/toolchain/vscode/
+// session.js): the Test Explorer's listing of it must be cut off.
+test("never listed") { }
+while true { }

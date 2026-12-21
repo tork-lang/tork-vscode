@@ -1,0 +1,527 @@
+{
+    "name": "tork",
+    "displayName": "Tork",
+    "description": "Tork language support: syntax highlighting, snippets, language server (tork lsp), debugger (tork debug --dap), Test Explorer, inline evaluation, and tasks.",
+    "version": "0.2.0",
+    "license": "Apache-2.0",
+    "icon": "images/icon.png",
+    "publisher": "tork",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tork-lang/tork-vscode.git"
+    },
+    "homepage": "https://tork-lang.org/features/vscode.html",
+    "bugs": {
+        "url": "https://github.com/tork-lang/tork-vscode/issues"
+    },
+    "keywords": [
+        "tork",
+        "swift",
+        "scripting",
+        "lsp",
+        "debugger",
+        "dap",
+        "game-dev"
+    ],
+    "galleryBanner": {
+        "color": "#1E1B18",
+        "theme": "dark"
+    },
+    "engines": {
+        "vscode": "^1.80.0"
+    },
+    "categories": [
+        "Programming Languages",
+        "Debuggers",
+        "Formatters",
+        "Linters",
+        "Snippets",
+        "Testing"
+    ],
+    "main": "./extension.js",
+    "activationEvents": [
+        "onDebugResolve:tork",
+        "onLanguage:tork",
+        "workspaceContains:**/*.tork",
+        "onCommand:tork.newPackage"
+    ],
+    "contributes": {
+        "languages": [
+            {
+                "id": "tork",
+                "aliases": [
+                    "Tork"
+                ],
+                "extensions": [
+                    ".tork"
+                ],
+                "filenames": [
+                    "Package.tork"
+                ],
+                "firstLine": "^#!.*\\btork\\b",
+                "configuration": "./language-configuration.json",
+                "icon": {
+                    "light": "./images/tork-file.png",
+                    "dark": "./images/tork-file.png"
+                }
+            },
+            {
+                "id": "json",
+                "filenames": [
+                    ".torkrc"
+                ]
+            }
+        ],
+        "breakpoints": [
+            {
+                "language": "tork"
+            }
+        ],
+        "configuration": {
+            "title": "Tork",
+            "properties": {
+                "tork.path": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Path to the tork executable. When empty, uses a bundled tork binary if present, otherwise tork on PATH."
+                },
+                "tork.languageServer": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Run `tork lsp` for diagnostics, hover, definitions, completion, signature help, references, symbols, folding, quick fixes, rename and formatting."
+                },
+                "tork.checkContracts": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Lower @requires and @ensures contracts to runtime assertions when running, debugging, or testing files."
+                },
+                "tork.disasm.optimizationLevel": {
+                    "type": "integer",
+                    "enum": [
+                        0,
+                        1,
+                        2
+                    ],
+                    "default": 1,
+                    "description": "Optimization level (-O) used by 'Tork: Disassemble File'."
+                }
+            }
+        },
+        "debuggers": [
+            {
+                "type": "tork",
+                "label": "Tork",
+                "languages": [
+                    "tork"
+                ],
+                "configurationAttributes": {
+                    "launch": {
+                        "required": [
+                            "program"
+                        ],
+                        "properties": {
+                            "program": {
+                                "type": "string",
+                                "description": "The .tork file to run, or with test set, the test file."
+                            },
+                            "args": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "default": []
+                            },
+                            "cwd": {
+                                "type": "string",
+                                "default": "${workspaceFolder}"
+                            },
+                            "stopOnEntry": {
+                                "type": "boolean",
+                                "default": false
+                            },
+                            "test": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "Run the program as a test file, as `tork test` does."
+                            },
+                            "filter": {
+                                "type": "string",
+                                "description": "With test set: run only the tests whose full name contains this text."
+                            },
+                            "checkContracts": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "Lower @requires and @ensures contracts to runtime assertions during the debug session."
+                            }
+                        }
+                    }
+                },
+                "initialConfigurations": [
+                    {
+                        "type": "tork",
+                        "request": "launch",
+                        "name": "Debug the current file",
+                        "program": "${file}",
+                        "cwd": "${workspaceFolder}"
+                    }
+                ],
+                "configurationSnippets": [
+                    {
+                        "label": "Tork: Debug a file",
+                        "description": "Debug a .tork program",
+                        "body": {
+                            "type": "tork",
+                            "request": "launch",
+                            "name": "Debug ${1:file}",
+                            "program": "^\"\\${file}\"",
+                            "cwd": "^\"\\${workspaceFolder}\""
+                        }
+                    },
+                    {
+                        "label": "Tork: Debug the tests of a file",
+                        "description": "Debug a test file as tork test runs it",
+                        "body": {
+                            "type": "tork",
+                            "request": "launch",
+                            "name": "Debug tests",
+                            "program": "^\"\\${file}\"",
+                            "cwd": "^\"\\${workspaceFolder}\"",
+                            "test": true
+                        }
+                    },
+                    {
+                        "label": "Tork: Debug with contract checks",
+                        "description": "Debug a .tork program with @requires/@ensures runtime assertions enabled",
+                        "body": {
+                            "type": "tork",
+                            "request": "launch",
+                            "name": "Debug ${1:file} (Contracts)",
+                            "program": "^\"\\${file}\"",
+                            "cwd": "^\"\\${workspaceFolder}\"",
+                            "checkContracts": true
+                        }
+                    }
+                ]
+            }
+        ],
+        "grammars": [
+            {
+                "language": "tork",
+                "scopeName": "source.tork",
+                "path": "./syntaxes/tork.tmLanguage.json"
+            }
+        ],
+        "commands": [
+            {
+                "command": "tork.run",
+                "title": "Run File",
+                "category": "Tork",
+                "icon": "$(play)"
+            },
+            {
+                "command": "tork.debug",
+                "title": "Debug File",
+                "category": "Tork",
+                "icon": "$(debug-alt)"
+            },
+            {
+                "command": "tork.test",
+                "title": "Run Tests in File",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.check",
+                "title": "Check Workspace",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.lint",
+                "title": "Lint Workspace",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.evaluate",
+                "title": "Evaluate Selection or Declaration Inline",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.evaluateFile",
+                "title": "Evaluate File in REPL",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.clearResults",
+                "title": "Clear Inline Results",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.restartRepl",
+                "title": "Restart REPL",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.showRepl",
+                "title": "Show REPL Output",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.explain",
+                "title": "Explain",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.fixAll",
+                "title": "Fix All",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.previewDoc",
+                "title": "Preview Documentation",
+                "category": "Tork",
+                "icon": "$(open-preview)"
+            },
+            {
+                "command": "tork.disasm",
+                "title": "Disassemble File",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.newPackage",
+                "title": "New Package...",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.restartServer",
+                "title": "Restart Language Server",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.symbolicate",
+                "title": "Symbolicate Crash Trace...",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.statusMenu",
+                "title": "Show Actions",
+                "category": "Tork"
+            }
+        ],
+        "snippets": [
+            {
+                "language": "tork",
+                "path": "./snippets/tork.json"
+            }
+        ],
+        "jsonValidation": [
+            {
+                "fileMatch": ".torkrc",
+                "url": "./schemas/torkrc.schema.json"
+            }
+        ],
+        "menus": {
+            "editor/title/run": [
+                {
+                    "command": "tork.run",
+                    "when": "resourceLangId == tork",
+                    "group": "navigation@0"
+                },
+                {
+                    "command": "tork.debug",
+                    "when": "resourceLangId == tork",
+                    "group": "navigation@1"
+                }
+            ],
+            "editor/title": [
+                {
+                    "command": "tork.previewDoc",
+                    "when": "resourceLangId == tork && resourceScheme == file",
+                    "group": "navigation@2"
+                }
+            ],
+            "editor/context": [
+                {
+                    "command": "tork.evaluate",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@0"
+                },
+                {
+                    "command": "tork.explain",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@0"
+                },
+                {
+                    "command": "tork.run",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@0"
+                },
+                {
+                    "command": "tork.debug",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@1"
+                },
+                {
+                    "command": "tork.test",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@2"
+                },
+                {
+                    "command": "tork.previewDoc",
+                    "when": "resourceLangId == tork && resourceScheme == file",
+                    "group": "tork@3"
+                }
+            ],
+            "explorer/context": [
+                {
+                    "command": "tork.run",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@0"
+                },
+                {
+                    "command": "tork.debug",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@1"
+                },
+                {
+                    "command": "tork.test",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@2"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "tork.run",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.debug",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.test",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.evaluate",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.evaluateFile",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.explain",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.fixAll",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.previewDoc",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.disasm",
+                    "when": "editorLangId == tork"
+                }
+            ]
+        },
+        "taskDefinitions": [
+            {
+                "type": "tork",
+                "required": [
+                    "command"
+                ],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "enum": [
+                            "run",
+                            "test",
+                            "check",
+                            "lint",
+                            "fmt",
+                            "build",
+                            "bench",
+                            "doc",
+                            "symbolicate"
+                        ],
+                        "description": "The tork command to run."
+                    },
+                    "args": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Its arguments."
+                    }
+                }
+            }
+        ],
+        "problemMatchers": [
+            {
+                "name": "tork",
+                "owner": "tork",
+                "source": "tork check",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": [
+                    {
+                        "regexp": "^(error|warn)\\[([EW]\\d{4})\\]: (.*)$",
+                        "severity": 1,
+                        "code": 2,
+                        "message": 3
+                    },
+                    {
+                        "regexp": "^\\s*--> (.+?):(\\d+):(\\d+)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3
+                    }
+                ]
+            },
+            {
+                "name": "tork-lint",
+                "owner": "tork",
+                "source": "tork lint",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": [
+                    {
+                        "regexp": "^(error|warn)\\[([EW]\\d{4})\\]: (.*)$",
+                        "severity": 1,
+                        "code": 2,
+                        "message": 3
+                    },
+                    {
+                        "regexp": "^\\s*--> (.+?):(\\d+):(\\d+)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3
+                    }
+                ]
+            }
+        ],
+        "keybindings": [
+            {
+                "command": "tork.evaluate",
+                "key": "ctrl+enter",
+                "when": "editorTextFocus && editorLangId == tork"
+            },
+            {
+                "command": "tork.evaluateFile",
+                "key": "ctrl+alt+enter",
+                "when": "editorTextFocus && editorLangId == tork"
+            },
+            {
+                "command": "tork.clearResults",
+                "key": "escape",
+                "when": "editorTextFocus && editorLangId == tork && tork.hasResults && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !parameterHintsVisible"
+            }
+        ]
+    }
+}

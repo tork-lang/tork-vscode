@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate & package VSIX
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run static checks
+        run: |
+          node scripts/check.js
+          sh -n install.sh
+          sh -n test/vscode.sh
+
+      - name: Package universal VSIX and inspect contents
+        run: |
+          ./install.sh --no-install
+          VSIX=$(ls build/tork-*.vsix)
+          echo "Packaged: $VSIX"
+          unzip -l "$VSIX"
+          unzip -l "$VSIX" | grep -q "extension/extension.js"
+          unzip -l "$VSIX" | grep -q "extension/LICENSE.txt"
+          unzip -l "$VSIX" | grep -q "extension/readme.md"
+          unzip -l "$VSIX" | grep -q "extension/changelog.md"
+          ! unzip -l "$VSIX" | grep -qE "extension/(test|scripts|\.github)/"
