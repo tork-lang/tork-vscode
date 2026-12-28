@@ -93,6 +93,7 @@ if (pkg) {
 
     const declaredCmds = new Set((c.commands || []).map((x) => x.command));
     for (const [menuName, entries] of Object.entries(c.menus || {})) {
+        check(new Set(entries.map((e) => e.command)).size === entries.length, `menu '${menuName}' lists a command twice`);
         for (const entry of entries) {
             check(declaredCmds.has(entry.command),
                 `menu '${menuName}' references undeclared command '${entry.command}'`);
@@ -102,7 +103,22 @@ if (pkg) {
         check(declaredCmds.has(kb.command),
             `keybinding references undeclared command '${kb.command}'`);
     }
+
+    const matchers = new Set((c.problemMatchers || []).map((m) => m.name));
+    for (const req of ["tork", "tork-lint", "tork-syntax", "tork-aot", "tork-aot-error"]) {
+        check(matchers.has(req), `missing problemMatcher '${req}'`);
+    }
 }
+
+// 3b. Language & toolchain parity checks.
+const grammarText = JSON.stringify(parsed["syntaxes/tork.tmLanguage.json"] || {});
+check(grammarText.includes("struct"), "syntaxes/tork.tmLanguage.json must highlight 'struct'");
+const snippets = parsed["snippets/tork.json"] || {};
+check(Boolean(snippets.struct), "snippets/tork.json missing 'struct' snippet");
+check(Boolean(snippets.forbidalloc), "snippets/tork.json missing 'forbidalloc' snippet");
+const schema = parsed["schemas/torkrc.schema.json"];
+const lintProps = schema && schema.properties && schema.properties.lint && schema.properties.lint.properties;
+check(Boolean(lintProps && lintProps.AllocInLoop), "schemas/torkrc.schema.json missing 'AllocInLoop' (W1032)");
 
 // 4. Stale monorepo / old-version reference scan.
 const staleRe = /erickjung|editors\/vscode|\b0\.1\.0\b|\b0\.1\.1\b/;

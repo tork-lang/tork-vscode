@@ -13,7 +13,7 @@ Holds the TextMate syntax grammar (`syntaxes/`), snippets (`snippets/`), `.torkr
 
 ## Focus
 
-- Every language feature comes from `tork lsp`, `tork debug --dap`, `tork test --json`, `tork repl --json`, `tork doc`, `tork disasm`, `tork symbolicate`, and `tork new`.
+- Every language feature comes from `tork lsp`, `tork build --aot`, `tork disasm --tir`, `tork doctor`, `tork targets`, `tork cache`, `tork debug --dap`, `tork test --json`, `tork repl --json`, `tork doc`, `tork symbolicate`, and `tork new`.
 - No language parsing, type checking, or formatting logic in extension JS code.
 - Keep `.vscodeignore` up to date so test fixtures, scripts, and CI workflows are excluded from the published `.vsix`.
 

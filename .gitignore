@@ -7,3 +7,7 @@ desktop.ini
 /build/
 *.vsix
 node_modules/
+
+# What the AOT test builds
+.build/
+/test/fixtures/aot/build/

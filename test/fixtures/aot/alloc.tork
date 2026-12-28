@@ -1,0 +1,19 @@
+struct Point {
+    var x: Double
+
+    mutating func move() {
+        x += 1
+    }
+}
+
+func total(_ n: Double) -> Double {
+    var sum = 0.0
+    for i in 1...n {
+        let pair = [i, i + 1]
+        sum += pair[1]
+    }
+    return sum
+}
+
+let kept: [Any] = [Point(x: 1)]
+print(total(10), #kept)

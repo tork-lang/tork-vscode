@@ -1,8 +1,8 @@
 {
     "name": "tork",
     "displayName": "Tork",
-    "description": "Tork language support: syntax highlighting, snippets, language server (tork lsp), debugger (tork debug --dap), Test Explorer, inline evaluation, and tasks.",
-    "version": "0.2.0",
+    "description": "Tork language support: syntax highlighting, snippets, language server (tork lsp), AOT compilation (tork build --aot / tork2c), TIR disassembly, allocation auditing, debugger (tork debug --dap), Test Explorer, inline evaluation, and tasks.",
+    "version": "0.3.0",
     "license": "Apache-2.0",
     "icon": "images/icon.png",
     "publisher": "tork",
@@ -21,6 +21,9 @@
         "lsp",
         "debugger",
         "dap",
+        "aot",
+        "tork2c",
+        "native",
         "game-dev"
     ],
     "galleryBanner": {
@@ -83,7 +86,7 @@
                 "tork.path": {
                     "type": "string",
                     "default": "",
-                    "description": "Path to the tork executable. When empty, uses a bundled tork binary if present, otherwise tork on PATH."
+                    "description": "Path to the tork executable. When empty, uses tork on PATH."
                 },
                 "tork.languageServer": {
                     "type": "boolean",
@@ -103,7 +106,50 @@
                         2
                     ],
                     "default": 1,
-                    "description": "Optimization level (-O) used by 'Tork: Disassemble File'."
+                    "description": "Optimization level (-O) used by 'Tork: Disassemble File' and 'Tork: Disassemble TIR'."
+                },
+                "tork.check.effectsStrict": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Pass --effects=strict when running 'Tork: Check Workspace'."
+                },
+                "tork.aot.backend": {
+                    "type": "string",
+                    "enum": [
+                        "c"
+                    ],
+                    "default": "c",
+                    "description": "AOT compiler backend passed via --backend ('c' selects the portable tork2c ISO C99 backend)."
+                },
+                "tork.aot.cc": {
+                    "type": "string",
+                    "default": "",
+                    "description": "C compiler passed via --cc for AOT builds (empty for platform default, 'cc', 'ftlc', or a custom compiler path)."
+                },
+                "tork.aot.optimizationLevel": {
+                    "type": "integer",
+                    "enum": [
+                        0,
+                        1,
+                        2
+                    ],
+                    "default": 2,
+                    "description": "Optimization level (-O) used by 'Tork: Build AOT' and 'Tork: Audit AOT Allocations'."
+                },
+                "tork.aot.target": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional canonical target profile passed via --target (see 'Tork: List AOT Targets'; empty uses host native)."
+                },
+                "tork.aot.reportAlloc": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Pass --report=alloc during 'Tork: Build AOT' to report loop heap allocations, boxed struct escapes, and large (>64 B) struct copies."
+                },
+                "tork.aot.externHeader": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional C host header path passed via --extern-header to 'Tork: Build AOT', 'Tork: Audit AOT Allocations', and 'Tork: Disassemble TIR'."
                 }
             }
         },
@@ -286,6 +332,36 @@
                 "category": "Tork"
             },
             {
+                "command": "tork.disasmTir",
+                "title": "Disassemble TIR",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.buildAot",
+                "title": "Build AOT",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.auditAlloc",
+                "title": "Audit AOT Allocations",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.doctor",
+                "title": "Doctor (Check Toolchains)",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.targets",
+                "title": "List AOT Targets",
+                "category": "Tork"
+            },
+            {
+                "command": "tork.cacheClean",
+                "title": "Clean AOT Cache",
+                "category": "Tork"
+            },
+            {
                 "command": "tork.newPackage",
                 "title": "New Package...",
                 "category": "Tork"
@@ -368,6 +444,21 @@
                     "command": "tork.previewDoc",
                     "when": "resourceLangId == tork && resourceScheme == file",
                     "group": "tork@3"
+                },
+                {
+                    "command": "tork.buildAot",
+                    "when": "resourceLangId == tork && resourceScheme == file",
+                    "group": "tork@4"
+                },
+                {
+                    "command": "tork.auditAlloc",
+                    "when": "resourceLangId == tork && resourceScheme == file",
+                    "group": "tork@5"
+                },
+                {
+                    "command": "tork.disasmTir",
+                    "when": "resourceLangId == tork && resourceScheme == file",
+                    "group": "tork@6"
                 }
             ],
             "explorer/context": [
@@ -385,6 +476,11 @@
                     "command": "tork.test",
                     "when": "resourceLangId == tork",
                     "group": "tork@2"
+                },
+                {
+                    "command": "tork.buildAot",
+                    "when": "resourceLangId == tork",
+                    "group": "tork@3"
                 }
             ],
             "commandPalette": [
@@ -423,6 +519,14 @@
                 {
                     "command": "tork.disasm",
                     "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.disasmTir",
+                    "when": "editorLangId == tork"
+                },
+                {
+                    "command": "tork.auditAlloc",
+                    "when": "editorLangId == tork"
                 }
             ]
         },
@@ -442,6 +546,11 @@
                             "lint",
                             "fmt",
                             "build",
+                            "disasm",
+                            "targets",
+                            "doctor",
+                            "kit",
+                            "cache",
                             "bench",
                             "doc",
                             "symbolicate"
@@ -504,6 +613,53 @@
                         "column": 3
                     }
                 ]
+            },
+            {
+                "name": "tork-syntax",
+                "owner": "tork-syntax",
+                "source": "tork",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": {
+                    "regexp": "^(.+\\.tork):(\\d+):(\\d+): (.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "message": 4
+                }
+            },
+            {
+                "name": "tork-aot-error",
+                "owner": "tork-aot-error",
+                "source": "tork build --aot",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": {
+                    "regexp": "^tork build --aot: (.+\\.tork): (.* at line (\\d+): .*)$",
+                    "file": 1,
+                    "message": 2,
+                    "line": 3
+                }
+            },
+            {
+                "name": "tork-aot",
+                "owner": "tork-aot",
+                "source": "tork build --aot",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": {
+                    "regexp": "^(.+?):(\\d+): note\\[aot\\]: (.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "message": 3,
+                    "severity": "info"
+                }
             }
         ],
         "keybindings": [
