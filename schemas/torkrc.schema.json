@@ -343,6 +343,16 @@
                     ],
                     "description": "W1031: for i in 1...#xs (or 1..<#xs + 1) whose body only reads xs[i], with xs a name the body does not assign and no break or return in the body: write for x in xs",
                     "default": "warning"
+                },
+                "AllocInLoop": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "warning",
+                        "error"
+                    ],
+                    "description": "W1032: heap allocation (table/array literal, string concatenation/interpolation, closure, or class construction) inside a loop; struct value types are excluded",
+                    "default": "off"
                 }
             },
             "patternProperties": {

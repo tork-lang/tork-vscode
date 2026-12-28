@@ -9,6 +9,11 @@
         "body": ["class ${1:Name} {", "\tinit(${2}) {", "\t\t$0", "\t}", "}"],
         "description": "class"
     },
+    "struct": {
+        "prefix": "struct",
+        "body": ["struct ${1:Name} {", "\tvar ${2:x}: ${3:Double} = ${4:0.0}", "\t$0", "}"],
+        "description": "value-type struct (stack/packed in AOT)"
+    },
     "enum": {
         "prefix": "enum",
         "body": ["enum ${1:Name} {", "\tcase ${2:a}, ${3:b}", "}"],
@@ -83,6 +88,11 @@
         "prefix": "@forbid",
         "body": ["@forbid(${1:Effect})"],
         "description": "forbid host effects in a function"
+    },
+    "forbidalloc": {
+        "prefix": "forbidalloc",
+        "body": ["@forbid(Alloc)", "func ${1:step}(${2:_ xs: [Double]}) -> ${3:Double} {", "\t$0", "}"],
+        "description": "zero-GC function verified statically and in AOT"
     },
     "requires": {
         "prefix": "@requires",
@@ -186,18 +196,18 @@
     },
     "expectThrows": {
         "prefix": "expectThrows",
-        "body": ["expectThrows(${1:\"message\"}) {", "\t$0", "}"],
+        "body": ["expectThrows({ $0 }, ${1:\"message\"})"],
         "description": "Testing: expect the block to throw"
     },
     "expectThrowsAsync": {
         "prefix": "expectThrowsAsync",
-        "body": ["await expectThrowsAsync(${1:\"message\"}) {", "\t$0", "}"],
+        "body": ["await expectThrowsAsync({ () async in $0 }, ${1:\"message\"})"],
         "description": "Testing: expect an async block to throw"
     },
     "expectApproximatelyEqual": {
         "prefix": "expectApproximatelyEqual",
-        "body": ["expectApproximatelyEqual(${1:actual}, ${2:expected}, accuracy: ${3:1e-6})"],
-        "description": "Testing: expect two numbers to be equal within accuracy"
+        "body": ["expectApproximatelyEqual(${1:actual}, ${2:expected}, ${3:1e-6})"],
+        "description": "Testing: expect two numbers to be equal within tolerance"
     },
     "expectNoThrow": {
         "prefix": "expectNoThrow",

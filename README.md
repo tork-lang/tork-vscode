@@ -2,11 +2,11 @@
 
 Official Visual Studio Code extension for the [Tork](https://tork-lang.org) programming language.
 
-Every language, debugging, testing, and evaluation feature comes directly from the `tork` CLI (`tork lsp`, `tork debug --dap`, `tork test --json`, `tork repl --json`) with zero npm runtime dependencies.
+Every language, AOT compilation, debugging, testing, and evaluation feature comes directly from the `tork` CLI (`tork lsp`, `tork build --aot`, `tork disasm --tir`, `tork debug --dap`, `tork test --json`, `tork repl --json`) with zero npm runtime dependencies.
 
 ## Requirements
 
-Install the `tork` CLI (0.2.0 or later) from [tork-lang/tork](https://github.com/tork-lang/tork):
+Install the `tork` CLI (0.3.0 or later) from [tork-lang/tork](https://github.com/tork-lang/tork):
 
 **macOS & Linux:**
 
@@ -24,13 +24,15 @@ The extension finds `tork` on your `PATH` automatically, or you can point to a s
 
 ## Features
 
-- **Syntax highlighting & semantic tokens.** Full TextMate grammar for `.tork` files and `Package.tork` (keywords, operators, `42i` integer literals, nested string interpolation, `///` doc comments, safety attributes `@pure`/`@bounded`/`@nothrow`, host `effect`/`@effect`/`@forbid`, and `@requires`/`@ensures` contracts), layered with live semantic tokens from `tork lsp`.
-- **Language server (`tork lsp`).** Real-time type-checker and lint diagnostics with related-span evidence, hover types and docs, go-to-definition, `@` attribute and `@effect(...)` completions, signature help, find references, document highlights, outline & workspace symbols, folding, inlay hints, rename, formatting, quick fixes, **Tork: Fix All** (also on save via `source.fixAll.tork`), and **Tork: Explain** for inspecting inferred types, facts, and dynamic boundaries. See the [LSP guide](https://tork-lang.org/docs/0.2.0/toolchain/editors.html).
-- **Integrated debugger (`tork debug --dap`).** Breakpoints with conditions, hit counts, and logpoints, stepping, pause, locals, upvalues, variable editing, watch evaluation, exception breakpoints, and optional `checkContracts: true` runtime contract assertions. See the [Debugger guide](https://tork-lang.org/docs/0.2.0/toolchain/debug.html).
+- **Syntax highlighting & semantic tokens.** Full TextMate grammar for `.tork` files and `Package.tork` (keywords, `struct` value types, operators, `42i` integer literals, nested string interpolation, `///` doc comments, safety attributes `@pure`/`@bounded`/`@nothrow`, host `effect`/`@effect`/`@forbid`, and `@requires`/`@ensures` contracts), layered with live semantic tokens from `tork lsp` (including distinct `struct` tokens and byte-size hover info).
+- **AOT compilation & TIR inspection (`tork build --aot` / `tork2c`).** Build native executables and packages directly from VS Code with configurable `--backend c` (`tork2c`), `--cc` (platform C99 or `ftlc`), `-O`, `--target`, and `--extern-header`. Inspect specialized TIR live side-by-side with **Tork: Disassemble TIR** (`tork disasm --tir`).
+- **Inline AOT allocation auditing (`--report=alloc`).** Run **Tork: Audit AOT Allocations** to surface surviving loop heap allocations, boxed `struct` escapes, and large (`> 64 B`) `struct` copies as clickable editor & Problems diagnostics (`$tork-aot`), alongside opt-in `AllocInLoop` (`W1032`) lint validation in `.torkrc`.
+- **Language server (`tork lsp`).** Real-time type-checker and lint diagnostics with related-span evidence, hover types and docs (including `struct` byte size and `Alloc` inference), go-to-definition, `@` attribute and `@effect(...)` completions, signature help, find references, document highlights, outline & workspace symbols, folding, inlay hints, rename, formatting, quick fixes, **Tork: Fix All** (`source.fixAll.tork`), and **Tork: Explain**. See the [LSP guide](https://tork-lang.org/docs/0.3.0/toolchain/editors.html).
+- **Integrated debugger (`tork debug --dap`).** Breakpoints with conditions, hit counts, and logpoints, stepping, pause, locals, upvalues, variable editing, watch evaluation, exception breakpoints, and optional `checkContracts: true` runtime contract assertions. See the [Debugger guide](https://tork-lang.org/docs/0.3.0/toolchain/debug.html).
 - **Test Explorer (`tork test --json`).** Discovers `test("...")` suites across `Tests/` / `tests/` folders, runs them from their package root (including a **Run (Check Contracts)** profile for `--check-contracts`), and debugs individual tests.
 - **Inline REPL evaluation (`tork repl --json`).** Press `Ctrl+Enter` to evaluate a selection, top-level declaration, or line inline (`⇒ value` or `⚠ error`), `Ctrl+Alt+Enter` to evaluate the whole file, and `Escape` to clear results. Changed declarations and imports are synchronized automatically.
-- **Commands & tasks.** Run File, Debug File, Run Tests in File, Check Workspace, Lint Workspace, Preview Documentation (`tork doc`), Disassemble File (`tork disasm`), Symbolicate Crash Trace (`tork symbolicate`), and New Package (`tork new`), plus `tork` workspace tasks with `$tork` and `$tork-lint` problem matchers.
-- **`.torkrc` JSON schema.** Autocomplete and validation for `aliases`, `globals`, `lint` rules, and `format` settings, with automatic language server reload on save.
+- **Commands & tasks.** Run File, Debug File, Run Tests in File, Check Workspace, Lint Workspace, Build AOT, Audit AOT Allocations, Disassemble File, Disassemble TIR, Doctor (Check Toolchains), List AOT Targets, Clean AOT Cache, Preview Documentation (`tork doc`), Symbolicate Crash Trace (`tork symbolicate`), and New Package (`tork new`), plus `tork` workspace tasks with `$tork`, `$tork-lint`, and `$tork-aot` problem matchers.
+- **`.torkrc` JSON schema.** Autocomplete and validation for `aliases`, `globals`, `lint` rules (including `AllocInLoop` / `W1032`), and `format` settings, with automatic language server reload on save.
 
 ## Settings
 
@@ -39,7 +41,14 @@ The extension finds `tork` on your `PATH` automatically, or you can point to a s
 | `tork.path` | `""` | Path to the `tork` executable (defaults to `tork` on `PATH`). |
 | `tork.languageServer` | `true` | Enable `tork lsp` for diagnostics, completion, hover, formatting, and quick fixes. |
 | `tork.checkContracts` | `false` | Enable `--check-contracts` runtime `@requires`/`@ensures` checks when running, debugging, or testing. |
-| `tork.disasm.optimizationLevel` | `1` | Optimization level (`0`, `1`, or `2`) used by **Tork: Disassemble File**. |
+| `tork.check.effectsStrict` | `false` | Pass `--effects=strict` when running **Tork: Check Workspace**. |
+| `tork.disasm.optimizationLevel` | `1` | Optimization level (`0`, `1`, or `2`) used by **Tork: Disassemble File** and **Tork: Disassemble TIR**. |
+| `tork.aot.backend` | `"c"` | AOT backend passed via `--backend` (`"c"` selects the portable `tork2c` ISO C99 backend). |
+| `tork.aot.cc` | `""` | C compiler passed via `--cc` (`""` for platform default, `"cc"`, `"ftlc"`, or a custom path). |
+| `tork.aot.optimizationLevel` | `2` | Optimization level (`0`, `1`, or `2`) used by **Tork: Build AOT** and **Tork: Audit AOT Allocations**. |
+| `tork.aot.target` | `""` | Optional canonical target profile passed via `--target` (empty uses host native). |
+| `tork.aot.reportAlloc` | `false` | Pass `--report=alloc` during **Tork: Build AOT**. |
+| `tork.aot.externHeader` | `""` | Optional C host header path passed via `--extern-header` to AOT builds and TIR disassembly. |
 
 ## Building from source
 

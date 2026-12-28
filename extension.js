@@ -50,6 +50,7 @@ function findBundled(extensionPath) {
 // package: only in a folder with a Package.tork.
 const TASKS = [
     { command: "check", args: [], group: vscode.TaskGroup.Build, matchers: ["$tork"] },
+    { command: "check", args: ["--effects=strict"], group: vscode.TaskGroup.Build, matchers: ["$tork"] },
     { command: "lint", args: [], group: vscode.TaskGroup.Build, matchers: ["$tork-lint"] },
     { command: "lint", args: ["--fix"], group: undefined, matchers: ["$tork-lint"] },
     { command: "fmt", args: [], group: undefined, matchers: [] },
@@ -57,7 +58,12 @@ const TASKS = [
     { command: "test", args: [], group: vscode.TaskGroup.Test, matchers: [] },
     { command: "test", args: ["--check-contracts"], group: vscode.TaskGroup.Test, matchers: [] },
     { command: "build", args: [], group: vscode.TaskGroup.Build, matchers: ["$tork"] },
+    { command: "build", args: ["--aot", "-O", "2"], group: vscode.TaskGroup.Build, matchers: ["$tork", "$tork-aot"] },
+    { command: "build", args: ["--aot", "-O", "2", "--report=alloc"], group: vscode.TaskGroup.Build, matchers: ["$tork", "$tork-aot"] },
+    { command: "build", args: ["--aot", "--release"], group: vscode.TaskGroup.Build, matchers: ["$tork"], package: true },
     { command: "build", args: ["--strip", "--mangle", "--profile", "auto", "--encrypt"], group: vscode.TaskGroup.Build, matchers: ["$tork"], package: true },
+    { command: "doctor", args: [], group: undefined, matchers: [] },
+    { command: "cache", args: ["clean"], group: undefined, matchers: [] },
     { command: "bench", args: [], group: undefined, matchers: [] },
     { command: "doc", args: [], group: undefined, matchers: [], package: true },
     { command: "run", args: [], group: undefined, matchers: [], package: true }
@@ -223,8 +229,13 @@ function activate(context) {
                 { label: "$(refresh) Restart Language Server", cmd: "tork.restartServer" },
                 { label: "$(check-all) Check Workspace", cmd: "tork.check" },
                 { label: "$(checklist) Lint Workspace", cmd: "tork.lint" },
+                { label: "$(package) Build AOT", cmd: "tork.buildAot" },
+                { label: "$(pulse) Audit AOT Allocations", cmd: "tork.auditAlloc" },
+                { label: "$(symbol-operator) Disassemble TIR", cmd: "tork.disasmTir" },
                 { label: "$(lightbulb) Explain at Cursor", cmd: "tork.explain" },
                 { label: "$(debug-restart) Restart REPL", cmd: "tork.restartRepl" },
+                { label: "$(tools) Doctor (Check Toolchains)", cmd: "tork.doctor" },
+                { label: "$(trash) Clean AOT Cache", cmd: "tork.cacheClean" },
                 { label: "$(shield) Symbolicate Crash Trace...", cmd: "tork.symbolicate" },
                 { label: "$(output) Show Tork Output", action: () => output.show(true) }
             ], { placeHolder: "Tork Actions" });
@@ -269,12 +280,42 @@ function activate(context) {
                 runInTerminal(args, root);
             }
         }),
-        vscode.commands.registerCommand("tork.check", () =>
-            vscode.tasks.executeTask(task({ type: "tork", command: "check" }, folderOf()))),
+        vscode.commands.registerCommand("tork.check", () => {
+            const strict = !!vscode.workspace.getConfiguration("tork").get("check.effectsStrict");
+            return vscode.tasks.executeTask(task({ type: "tork", command: "check", args: strict ? ["--effects=strict"] : [] }, folderOf()));
+        }),
         vscode.commands.registerCommand("tork.lint", () =>
-            vscode.tasks.executeTask(task({ type: "tork", command: "lint" }, folderOf())))
+            vscode.tasks.executeTask(task({ type: "tork", command: "lint" }, folderOf()))),
+        vscode.commands.registerCommand("tork.buildAot", async (uri) => {
+            const cfg = vscode.workspace.getConfiguration("tork");
+            const folder = folderOf(uri instanceof vscode.Uri ? uri : undefined);
+            const hasPkg = folder && fs.existsSync(path.join(folder.uri.fsPath, "Package.tork"));
+            if (!(uri instanceof vscode.Uri) && hasPkg) {
+                const args = commands.aotBuildArgs(cfg, folder.uri.fsPath).slice(1);
+                return vscode.tasks.executeTask(task({ type: "tork", command: "build", args }, folder));
+            }
+            uri = uri instanceof vscode.Uri ? (await saveIfOpen(uri), uri) : await activeFile();
+            if (!uri)
+                return;
+            const cwd = path.dirname(uri.fsPath);
+            const outDir = path.join(cwd, "build");
+            fs.mkdirSync(outDir, { recursive: true });
+            const stem = path.basename(uri.fsPath, ".tork");
+            const outPath = path.join(outDir, stem + (process.platform === "win32" ? ".exe" : ""));
+            const args = [...commands.aotBuildArgs(cfg, cwd).slice(1), uri.fsPath, "-o", outPath];
+            const t = new vscode.Task(
+                { type: "tork", command: "build", args },
+                folder || vscode.TaskScope.Workspace,
+                "build " + args.join(" "),
+                "tork",
+                new vscode.ProcessExecution(torkPath(), ["build", ...args], { cwd }),
+                ["$tork", "$tork-aot"]
+            );
+            t.group = vscode.TaskGroup.Build;
+            return vscode.tasks.executeTask(t);
+        })
     );
-    commands.register(context, torkPath, () => client);
+    commands.register(context, torkPath, () => client, output);
     const repl = new Repl(context, torkPath);
     let tests = null;
     if (vscode.tests && vscode.tests.createTestController) {

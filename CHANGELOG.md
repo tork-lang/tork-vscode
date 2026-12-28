@@ -2,6 +2,16 @@
 
 All notable changes to the Tork VS Code extension are recorded here, newest first.
 
+## 0.3.0
+
+Full support for Tork 0.3.0 value `struct`s, AOT compilation (`--aot` / `tork2c` / `--cc ftlc`), TIR disassembly, and allocation visibility:
+
+- **`struct` syntax & snippets:** Added `struct` highlighting to the TextMate grammar (`syntaxes/tork.tmLanguage.json`), added `struct` and `forbidalloc` (`@forbid(Alloc)`) snippets, and aligned `expectThrows`/`expectApproximatelyEqual` snippet signatures with `Testing`.
+- **`.torkrc` schema:** Added `AllocInLoop` (`W1032`) to `schemas/torkrc.schema.json`.
+- **AOT builds & TIR disassembly:** Added **Tork: Build AOT** (`tork build --aot`), **Tork: Disassemble TIR** (live-reloading side view for `tork disasm --tir`), **Tork: Doctor (Check Toolchains)**, **Tork: List AOT Targets**, and **Tork: Clean AOT Cache**, plus `tork.aot.*` settings (`backend`, `cc`, `optimizationLevel`, `target`, `reportAlloc`, `externHeader`) and `tork.check.effectsStrict`.
+- **Inline allocation auditing:** Added **Tork: Audit AOT Allocations** (`--report=alloc`) surfacing surviving loop heap allocations, boxed `struct` escapes, and large (`> 64 B`) `struct` copies as clickable Problems diagnostics, plus a `$tork-aot` task problem matcher.
+- **Tasks & status menu:** Added built-in AOT, `--report=alloc`, `--release`, `--effects=strict`, `doctor`, and `cache clean` workspace tasks and refreshed the status bar action menu.
+
 ## 0.2.0
 
 First standalone release of Tork for Visual Studio Code at [github.com/tork-lang/tork-vscode](https://github.com/tork-lang/tork-vscode).

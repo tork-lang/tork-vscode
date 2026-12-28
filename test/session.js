@@ -118,6 +118,15 @@ async function language() {
     const pointName = at("class Point", 6);
     if (!decoded.includes(pointName.line + ":" + pointName.character + ":class"))
         fail("semantic tokens: " + decoded.join(" "));
+    const structDoc = await vscode.workspace.openTextDocument({
+        language: "tork",
+        content: "struct Vec2 {\n    var x: Double = 0.0\n    var y: Double = 0.0\n}\nlet v = Vec2(x: 1.0, y: 2.0)\n"
+    });
+    const structHovers = await vscode.commands.executeCommand("vscode.executeHoverProvider",
+        structDoc.uri, new vscode.Position(0, 8));
+    const structHoverText = (structHovers || []).flatMap((h) => h.contents.map((c) => c.value || String(c))).join("\n");
+    if (!structHoverText.includes("struct"))
+        fail("struct hover: " + structHoverText);
     const all = await vscode.commands.executeCommand("vscode.executeCodeActionProvider", doc.uri,
         new vscode.Range(0, 0, 0, 0), "source.fixAll");
     if (all.length !== 1 || all[0].kind.value !== "source.fixAll.tork" || !all[0].edit.get(doc.uri)[0].newText.includes("let _bad"))

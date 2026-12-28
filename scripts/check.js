@@ -102,7 +102,22 @@ if (pkg) {
         check(declaredCmds.has(kb.command),
             `keybinding references undeclared command '${kb.command}'`);
     }
+
+    const matchers = new Set((c.problemMatchers || []).map((m) => m.name));
+    for (const req of ["tork", "tork-lint", "tork-aot"]) {
+        check(matchers.has(req), `missing problemMatcher '${req}'`);
+    }
 }
+
+// 3b. Language & toolchain parity checks.
+const grammarText = JSON.stringify(parsed["syntaxes/tork.tmLanguage.json"] || {});
+check(grammarText.includes("struct"), "syntaxes/tork.tmLanguage.json must highlight 'struct'");
+const snippets = parsed["snippets/tork.json"] || {};
+check(Boolean(snippets.struct), "snippets/tork.json missing 'struct' snippet");
+check(Boolean(snippets.forbidalloc), "snippets/tork.json missing 'forbidalloc' snippet");
+const schema = parsed["schemas/torkrc.schema.json"];
+const lintProps = schema && schema.properties && schema.properties.lint && schema.properties.lint.properties;
+check(Boolean(lintProps && lintProps.AllocInLoop), "schemas/torkrc.schema.json missing 'AllocInLoop' (W1032)");
 
 // 4. Stale monorepo / old-version reference scan.
 const staleRe = /erickjung|editors\/vscode|\b0\.1\.0\b|\b0\.1\.1\b/;

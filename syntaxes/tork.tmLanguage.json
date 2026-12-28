@@ -873,7 +873,7 @@
         },
         {
           "name": "meta.type-declaration.tork",
-          "begin": "\\b(class|enum|protocol|extension)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "begin": "\\b(class|struct|enum|protocol|extension)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "end": "(?=[{;])|$",
           "beginCaptures": {
             "1": {
@@ -1100,7 +1100,7 @@
         },
         {
           "name": "storage.type.tork",
-          "match": "\\b(?:let|var|func|class|enum|protocol|extension|typealias|subscript|init|deinit)\\b"
+          "match": "\\b(?:let|var|func|class|struct|enum|protocol|extension|typealias|subscript|init|deinit)\\b"
         },
         {
           "name": "storage.modifier.tork",
