@@ -1104,7 +1104,7 @@
         },
         {
           "name": "storage.modifier.tork",
-          "match": "\\b(?:public|private|static|override|prefix|throws|async)\\b"
+          "match": "\\b(?:public|private|static|override|prefix|throws|async|mutating(?=\\s+func\\b))\\b"
         },
         {
           "name": "constant.language.tork",
