@@ -14,6 +14,15 @@
         "body": ["struct ${1:Name} {", "\tvar ${2:x}: ${3:Double} = ${4:0.0}", "\t$0", "}"],
         "description": "value-type struct (stack/packed in AOT)"
     },
+    "mutating": {
+        "prefix": "mutating",
+        "body": [
+            "mutating func ${1:name}(${2}) {",
+            "\t$0",
+            "}"
+        ],
+        "description": "A struct method that changes self"
+    },
     "enum": {
         "prefix": "enum",
         "body": ["enum ${1:Name} {", "\tcase ${2:a}, ${3:b}", "}"],

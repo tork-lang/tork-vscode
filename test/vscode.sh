@@ -2,9 +2,9 @@
 # Runs test/session.js in a real VS Code instance with this extension, against
 # test/fixtures/. Everything VS Code writes stays under build/test-vscode/.
 #
-# Usage: test/vscode.sh <tork-binary> <VS Code Electron binary>
+# Usage: test/vscode.sh <tork-binary> <VS Code binary>
 #   Example (macOS):
-#     test/vscode.sh ../tork/build/make/toolchain/tork "/Applications/Visual Studio Code.app/Contents/MacOS/Electron"
+#     test/vscode.sh ../tork/build/make/toolchain/tork "/Applications/Visual Studio Code.app/Contents/MacOS/Code"
 set -eu
 
 if [ $# -lt 2 ]; then

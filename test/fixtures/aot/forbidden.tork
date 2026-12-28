@@ -1,0 +1,5 @@
+@forbid(Alloc)
+func boxed(_ n: Double) -> [Double] {
+    return [n]
+}
+print(boxed(1))

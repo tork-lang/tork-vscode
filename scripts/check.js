@@ -93,6 +93,7 @@ if (pkg) {
 
     const declaredCmds = new Set((c.commands || []).map((x) => x.command));
     for (const [menuName, entries] of Object.entries(c.menus || {})) {
+        check(new Set(entries.map((e) => e.command)).size === entries.length, `menu '${menuName}' lists a command twice`);
         for (const entry of entries) {
             check(declaredCmds.has(entry.command),
                 `menu '${menuName}' references undeclared command '${entry.command}'`);
@@ -104,7 +105,7 @@ if (pkg) {
     }
 
     const matchers = new Set((c.problemMatchers || []).map((m) => m.name));
-    for (const req of ["tork", "tork-lint", "tork-aot"]) {
+    for (const req of ["tork", "tork-lint", "tork-syntax", "tork-aot", "tork-aot-error"]) {
         check(matchers.has(req), `missing problemMatcher '${req}'`);
     }
 }

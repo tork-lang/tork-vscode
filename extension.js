@@ -14,40 +14,24 @@ const { Repl } = require("./repl");
 const commands = require("./commands");
 
 let client = null;
-let bundled = null; // bin/tork in a package built by install.sh, when there is one
 let statusBar = null;
 let serverState = "stopped";
 let serverDetail = "";
 
-// tork.path when set, else the tork the extension was packaged with, else
-// tork on PATH.
+// tork.path when set, else tork on PATH.
 function torkPath() {
-    return vscode.workspace.getConfiguration("tork").get("path") || bundled || "tork";
+    return vscode.workspace.getConfiguration("tork").get("path") || "tork";
 }
 
 function checkContractsEnabled() {
     return !!vscode.workspace.getConfiguration("tork").get("checkContracts");
 }
 
-function findBundled(extensionPath) {
-    const exe = path.join(extensionPath, "bin", process.platform === "win32" ? "tork.exe" : "tork");
-    if (!fs.existsSync(exe))
-        return null;
-    try {
-        fs.accessSync(exe, fs.constants.X_OK);
-    } catch (e) {
-        try {
-            fs.chmodSync(exe, 0o755); // a package may lose the mode
-        } catch (e2) {
-            return null;
-        }
-    }
-    return exe;
-}
-
 // The commands a `tork` task runs (docs/toolchain/README.md), and the problem
-// matchers that read their `error[E1001]: ...` / `--> file:line:col` output.
+// matchers that read their output.
 // package: only in a folder with a Package.tork.
+const BUILD = ["$tork", "$tork-syntax"];
+const AOT = [...BUILD, "$tork-aot", "$tork-aot-error"];
 const TASKS = [
     { command: "check", args: [], group: vscode.TaskGroup.Build, matchers: ["$tork"] },
     { command: "check", args: ["--effects=strict"], group: vscode.TaskGroup.Build, matchers: ["$tork"] },
@@ -57,11 +41,11 @@ const TASKS = [
     { command: "fmt", args: ["--check"], group: undefined, matchers: [] },
     { command: "test", args: [], group: vscode.TaskGroup.Test, matchers: [] },
     { command: "test", args: ["--check-contracts"], group: vscode.TaskGroup.Test, matchers: [] },
-    { command: "build", args: [], group: vscode.TaskGroup.Build, matchers: ["$tork"] },
-    { command: "build", args: ["--aot", "-O", "2"], group: vscode.TaskGroup.Build, matchers: ["$tork", "$tork-aot"] },
-    { command: "build", args: ["--aot", "-O", "2", "--report=alloc"], group: vscode.TaskGroup.Build, matchers: ["$tork", "$tork-aot"] },
-    { command: "build", args: ["--aot", "--release"], group: vscode.TaskGroup.Build, matchers: ["$tork"], package: true },
-    { command: "build", args: ["--strip", "--mangle", "--profile", "auto", "--encrypt"], group: vscode.TaskGroup.Build, matchers: ["$tork"], package: true },
+    { command: "build", args: [], group: vscode.TaskGroup.Build, matchers: BUILD },
+    { command: "build", args: ["--aot", "-O", "2"], group: vscode.TaskGroup.Build, matchers: AOT },
+    { command: "build", args: ["--aot", "-O", "2", "--report=alloc"], group: vscode.TaskGroup.Build, matchers: AOT },
+    { command: "build", args: ["--aot", "--release", "-O", "2"], group: vscode.TaskGroup.Build, matchers: AOT, package: true },
+    { command: "build", args: ["--strip", "--mangle", "--profile", "auto", "--encrypt"], group: vscode.TaskGroup.Build, matchers: BUILD, package: true },
     { command: "doctor", args: [], group: undefined, matchers: [] },
     { command: "cache", args: ["clean"], group: undefined, matchers: [] },
     { command: "bench", args: [], group: undefined, matchers: [] },
@@ -72,7 +56,9 @@ const TASKS = [
 const sameArgs = (a, b) => (a || []).join(" ") === (b || []).join(" ");
 
 function task(def, folder) {
+    const aot = def.command === "build" && (def.args || []).includes("--aot");
     const known = TASKS.find((t) => t.command === def.command && sameArgs(t.args, def.args)) ||
+        (aot && { group: vscode.TaskGroup.Build, matchers: AOT }) ||
         TASKS.find((t) => t.command === def.command);
     const args = [def.command, ...(def.args || [])];
     const t = new vscode.Task(def, folder || vscode.TaskScope.Workspace, args.join(" "), "tork",
@@ -207,7 +193,6 @@ async function stopServer() {
 
 function activate(context) {
     const output = vscode.window.createOutputChannel("Tork");
-    bundled = findBundled(context.extensionPath);
     statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
     statusBar.command = "tork.statusMenu";
     context.subscriptions.push(
@@ -309,7 +294,7 @@ function activate(context) {
                 "build " + args.join(" "),
                 "tork",
                 new vscode.ProcessExecution(torkPath(), ["build", ...args], { cwd }),
-                ["$tork", "$tork-aot"]
+                AOT
             );
             t.group = vscode.TaskGroup.Build;
             return vscode.tasks.executeTask(t);
@@ -332,7 +317,7 @@ function activate(context) {
                 tests.discoverAll();
         }
     }));
-    // For tests/toolchain/vscode/session.js.
+    // For test/session.js.
     return { tests, repl, client: () => client, statusBar };
 }
 

@@ -220,6 +220,31 @@ async function testing() {
     console.log("vscode testing ok: discovery, run, a listing cut off");
 }
 
+// AOT: the TIR view, the allocation audit, and builds whose errors become problems.
+async function aot() {
+    const fail = (what) => { throw new Error(what); };
+    const uri = (name) => vscode.Uri.file(path.join(fixtures, "aot", name));
+    await vscode.commands.executeCommand("tork.disasmTir", uri("alloc.tork"));
+    const tir = vscode.window.activeTextEditor.document;
+    if (tir.uri.scheme !== "tork-disasm-tir" || !tir.getText().includes("struct #0 Point"))
+        fail("TIR view: " + tir.uri + " " + tir.getText().slice(0, 300));
+    await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
+    const report = await vscode.commands.executeCommand("tork.auditAlloc", uri("alloc.tork"));
+    const notes = vscode.languages.getDiagnostics(uri("alloc.tork")).filter((d) => d.source === "tork build --aot");
+    if (!report || !/1 loop heap allocation.*1 boxed struct/.test(report.summary) ||
+        notes.map((d) => d.range.start.line).join() !== "11,17")
+        fail("allocation audit: " + JSON.stringify({ report, notes }));
+    for (const [name, source, line] of [["forbidden.tork", "tork build --aot", 2], ["syntax.tork", "tork", 0]]) {
+        await vscode.commands.executeCommand("tork.buildAot", uri(name));
+        await until(() => vscode.languages.getDiagnostics(uri(name)).some((d) =>
+            d.source === source && d.range.start.line === line && d.severity === vscode.DiagnosticSeverity.Error), 20000)
+            .catch(() => fail("build problems of " + name + ": " + JSON.stringify(vscode.languages.getDiagnostics(uri(name)))));
+    }
+    fs.rmSync(path.join(fixtures, "aot", "build"), { recursive: true, force: true });
+    fs.rmSync(path.join(fixtures, "aot", ".build"), { recursive: true, force: true });
+    console.log("vscode aot ok: TIR view, allocation audit, build problems");
+}
+
 async function evaluation() {
     const fail = (what) => { throw new Error(what); };
     const ext = getExtension();
@@ -273,6 +298,7 @@ async function run() {
     await vscode.workspace.getConfiguration("tork").update("path", process.env.TORK, vscode.ConfigurationTarget.Global);
     await language();
     await testing();
+    await aot();
     await evaluation();
     vscode.debug.addBreakpoints([
         new vscode.SourceBreakpoint(new vscode.Location(vscode.Uri.file(program), new vscode.Position(4, 0)), true, "b == 2")

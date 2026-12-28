@@ -86,7 +86,7 @@
                 "tork.path": {
                     "type": "string",
                     "default": "",
-                    "description": "Path to the tork executable. When empty, uses a bundled tork binary if present, otherwise tork on PATH."
+                    "description": "Path to the tork executable. When empty, uses tork on PATH."
                 },
                 "tork.languageServer": {
                     "type": "boolean",
@@ -441,11 +441,6 @@
                     "group": "tork@2"
                 },
                 {
-                    "command": "tork.buildAot",
-                    "when": "resourceLangId == tork",
-                    "group": "tork@3"
-                },
-                {
                     "command": "tork.previewDoc",
                     "when": "resourceLangId == tork && resourceScheme == file",
                     "group": "tork@3"
@@ -618,6 +613,37 @@
                         "column": 3
                     }
                 ]
+            },
+            {
+                "name": "tork-syntax",
+                "owner": "tork-syntax",
+                "source": "tork",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": {
+                    "regexp": "^(.+\\.tork):(\\d+):(\\d+): (.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "message": 4
+                }
+            },
+            {
+                "name": "tork-aot-error",
+                "owner": "tork-aot-error",
+                "source": "tork build --aot",
+                "fileLocation": [
+                    "autoDetect",
+                    "${workspaceFolder}"
+                ],
+                "pattern": {
+                    "regexp": "^tork build --aot: (.+\\.tork): (.* at line (\\d+): .*)$",
+                    "file": 1,
+                    "message": 2,
+                    "line": 3
+                }
             },
             {
                 "name": "tork-aot",
